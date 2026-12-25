@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Location | Simoy Norte Private Resort</title>
+  <meta name="description" content="Find Simoy Norte Private Resort at Purok 4, Beneg, Botolan, Zambales. Check-in 2:00 PM, check-out 12:00 PM.">
+  <meta name="theme-color" content="#1f4d2b">
+  <link rel="icon" href="../assets/images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body data-page="location">
+  <div id="site-header"></div>
+  <main id="main">
+    <section class="bg-forest-dark py-16 text-white">
+      <div class="container-page">
+        <p class="section-kicker text-white/80">Location</p>
+        <h1 class="font-display text-4xl sm:text-5xl">Beneg, Botolan, Zambales</h1>
+      </div>
+    </section>
+    <section class="container-page grid gap-10 py-16 lg:grid-cols-2">
+      <div>
+        <h2 class="section-title">How to find us</h2>
+        <p class="mt-5 leading-7 text-muted">Purok 4, Beneg, Botolan, Zambales 2202</p>
+        <p class="mt-2 text-muted">Plus code 72M3+X2</p>
+        <p class="mt-4 leading-7 text-muted">The resort is about a five-minute walk from the beach. Nearby public transport is limited, so most guests arrive by private car. Call 0916 552 8141 if you need help with directions.</p>
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+          <div class="card p-5"><p class="text-sm text-muted">Check-in</p><p class="mt-1 font-display text-2xl text-forest">2:00 PM</p></div>
+          <div class="card p-5"><p class="text-sm text-muted">Check-out</p><p class="mt-1 font-display text-2xl text-forest">12:00 PM</p></div>
+        </div>
+        <a class="btn-primary mt-8" id="resort-map-link" href="https://www.google.com/maps/search/?api=1&query=Simoy+Norte+Private+Resort+Botolan+Zambales" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+      </div>
+      <div class="overflow-hidden rounded-3xl border border-line bg-white">
+        <iframe class="h-80 w-full lg:h-full min-h-80" id="resort-map" title="Map of Simoy Norte Private Resort" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../assets/js/vendor/axios.min.js"></script>
+  <script src="../assets/js/paths.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/toast.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/map.js"></script>
+  <script src="../assets/js/boot.js"></script>
+</body>
+</html>

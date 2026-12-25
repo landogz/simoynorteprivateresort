@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@source "../index.html";
+@source "../pages/**/*.html";
+@source "../assets/js/**/*.js";
+
+@theme {
+  --font-display: "Playfair Display", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-forest: #1f4d2b;
+  --color-forest-dark: #14351d;
+  --color-leaf: #3d8b4a;
+  --color-leaf-soft: #e7f3ea;
+  --color-sand: #f7f1e6;
+  --color-cream: #fbf8f3;
+  --color-wood: #8a5a32;
+  --color-pool: #156e86;
+  --color-ink: #1c241e;
+  --color-muted: #5c675f;
+  --color-line: #e4ddd0;
+  --color-danger: #b42318;
+  --color-success: #1f7a3a;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-leaf;
+  }
+
+  img {
+    @apply max-w-full;
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-forest;
+  }
+
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-outline {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold tracking-wide transition duration-200;
+  }
+
+  .btn-primary {
+    @apply bg-forest text-white hover:bg-forest-dark;
+  }
+
+  .btn-secondary {
+    @apply border border-white/40 bg-white/10 text-white hover:bg-white/20;
+  }
+
+  .btn-outline {
+    @apply border border-forest/20 bg-white text-forest hover:border-forest hover:bg-leaf-soft;
+  }
+
+  .section-kicker {
+    @apply mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-leaf;
+  }
+
+  .section-title {
+    @apply font-display text-3xl leading-tight text-forest sm:text-4xl lg:text-5xl;
+  }
+
+  .card {
+    @apply overflow-hidden rounded-3xl border border-line bg-white shadow-sm;
+  }
+
+  .input {
+    @apply min-h-11 w-full rounded-2xl border border-line bg-white px-4 py-2.5 text-sm text-ink outline-none transition focus:border-leaf;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-forest;
+  }
+
+  .toast-stack {
+    @apply pointer-events-none fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[90] flex flex-col gap-2 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-96;
+  }
+
+  .toast,
+  .toast-success,
+  .toast-error {
+    @apply pointer-events-auto rounded-2xl border px-4 py-3 text-sm shadow-lg;
+  }
+
+  .toast-success {
+    @apply border-success/20 bg-white text-success;
+  }
+
+  .toast-error {
+    @apply border-danger/20 bg-white text-danger;
+  }
+}
