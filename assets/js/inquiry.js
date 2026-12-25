@@ -3,6 +3,7 @@ window.SimoyNorte = window.SimoyNorte || {};
 (function () {
   function formHtml() {
     const cfg = window.SimoyNorte.config;
+    const email = resortEmail();
     return (
       '<form id="inquiry-form" class="grid gap-4" novalidate>' +
       '<div class="grid gap-4 sm:grid-cols-2">' +
@@ -27,11 +28,14 @@ window.SimoyNorte = window.SimoyNorte || {};
       '<option value="Not sure yet">Not sure yet</option>' +
       "</select></div></div>" +
       '<div><label class="label" for="message">Message</label><textarea class="input min-h-28" id="message" name="message" maxlength="1000" placeholder="Share arrival time, pet details, karaoke rental, or questions."></textarea></div>' +
-      '<p class="text-sm text-muted">This opens your email app with a ready-to-send inquiry. It is not a confirmed booking. Rates start from ' +
+      '<div class="hidden" aria-hidden="true"><label for="company">Company</label><input id="company" name="company" tabindex="-1" autocomplete="off"></div>' +
+      '<p class="text-sm text-muted">This sends your inquiry to the resort at ' +
+      email +
+      ". It is not a confirmed booking. Rates start from " +
       cfg.fromRate +
       ".</p>" +
       '<p class="hidden text-sm text-danger" id="inquiry-errors" role="alert"></p>' +
-      '<button class="btn-primary w-full sm:w-auto" id="inquiry-submit" type="submit">Send inquiry by email</button>' +
+      '<button class="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto" id="inquiry-submit" type="submit">Send inquiry</button>' +
       "</form>"
     );
   }
@@ -54,6 +58,7 @@ window.SimoyNorte = window.SimoyNorte || {};
       guests: form.guests.value,
       room_type: form.room_type.value,
       message: form.message.value.trim(),
+      company: form.company.value.trim(),
     };
   }
 
@@ -68,6 +73,44 @@ window.SimoyNorte = window.SimoyNorte || {};
     if (!guests || guests < 1 || guests > 35) errors.push("Guests must be between 1 and 35.");
     if (!data.room_type) errors.push("Please select a stay type.");
     return errors;
+  }
+
+  function resortEmail() {
+    const cfg = window.SimoyNorte.config || {};
+    return String(cfg.inquiryEmail || cfg.email || "").trim();
+  }
+
+  function inquiryPayload(data) {
+    const cfg = window.SimoyNorte.config;
+    return {
+      name: data.full_name,
+      phone: data.phone,
+      email: data.email,
+      check_in: data.check_in,
+      check_out: data.check_out,
+      guests: data.guests,
+      stay: data.room_type,
+      message: data.message || "None",
+      _subject: cfg.name + " inquiry from " + data.full_name,
+      _replyto: data.email,
+      _template: "table",
+      _captcha: "false",
+      _honey: data.company,
+    };
+  }
+
+  function sendSucceeded(payload) {
+    return payload && (payload.success === true || payload.success === "true");
+  }
+
+  function sendInquiry(data) {
+    const email = resortEmail();
+    return axios.post("https://formsubmit.co/ajax/" + email, inquiryPayload(data), {
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+    });
   }
 
   function openMailto(data) {
@@ -86,7 +129,7 @@ window.SimoyNorte = window.SimoyNorte || {};
     const link = document.createElement("a");
     link.href =
       "mailto:" +
-      cfg.email +
+      resortEmail() +
       "?subject=" +
       encodeURIComponent(subject) +
       "&body=" +
@@ -95,6 +138,14 @@ window.SimoyNorte = window.SimoyNorte || {};
     document.body.appendChild(link);
     link.click();
     link.remove();
+  }
+
+  function setSending(form, sending) {
+    const button = document.getElementById("inquiry-submit");
+    if (!button) return;
+    button.disabled = sending;
+    button.textContent = sending ? "Sending…" : "Send inquiry";
+    form.setAttribute("aria-busy", sending ? "true" : "false");
   }
 
   function bind(form) {
@@ -109,9 +160,41 @@ window.SimoyNorte = window.SimoyNorte || {};
         window.SimoyNorte.toast(errors[0], "error");
         return;
       }
+      if (data.company) {
+        form.reset();
+        setMinDates();
+        window.SimoyNorte.toast("Your inquiry was sent to the resort email.", "success");
+        return;
+      }
+      const email = resortEmail();
+      if (!email) {
+        const message = "The resort email is unavailable. Please call or message Facebook.";
+        errorBox.textContent = message;
+        errorBox.classList.remove("hidden");
+        window.SimoyNorte.toast(message, "error");
+        return;
+      }
       errorBox.classList.add("hidden");
-      openMailto(data);
-      window.SimoyNorte.toast("Your email app should open with the inquiry details.", "success");
+      setSending(form, true);
+      sendInquiry(data)
+        .then(function (response) {
+          if (!sendSucceeded(response.data)) {
+            throw new Error("send-failed");
+          }
+          form.reset();
+          setMinDates();
+          window.SimoyNorte.toast("Your inquiry was sent to " + email + ".", "success");
+        })
+        .catch(function () {
+          openMailto(data);
+          window.SimoyNorte.toast(
+            "The inquiry could not be delivered automatically. Your email app should open a message to " + email + ".",
+            "error"
+          );
+        })
+        .finally(function () {
+          setSending(form, false);
+        });
     });
   }
 
